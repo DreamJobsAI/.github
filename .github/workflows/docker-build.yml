@@ -7,7 +7,7 @@
 #     ai_common/              (when dependency_repository is set)
 #
 # Tags every successful build with a single immutable version tag:
-#   v{N} | v{N}-dev | v{N}-staging
+#   v{N} (main) | v{N}-staging (staging)
 # Callers pass version_tag into deploy so the VM pins that exact image.
 # No rolling tags (latest-*) — the VM always runs a specific version.
 # ==============================================================================
@@ -53,10 +53,10 @@ on:
       dependency_ref:
         required: false
         type: string
-        default: "dev"
+        default: "staging"
     outputs:
       version_tag:
-        description: Immutable version tag pushed to ECR (e.g. v12-dev)
+        description: Immutable version tag pushed to ECR (e.g. v12-staging)
         value: ${{ jobs.build-and-push.outputs.version_tag }}
     secrets:
       AWS_ROLE_ARN:
@@ -131,7 +131,6 @@ jobs:
         run: |
           BRANCH="${GITHUB_REF_NAME}"
           case "${BRANCH}" in
-            dev)     SUFFIX="-dev" ;;
             staging) SUFFIX="-staging" ;;
             main)    SUFFIX="" ;;
             *) echo "::error::Unsupported branch: ${BRANCH}"; exit 1 ;;
