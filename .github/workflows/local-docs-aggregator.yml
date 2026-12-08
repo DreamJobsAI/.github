@@ -10,7 +10,7 @@
 #   name: Local Docs Aggregator
 #   on:
 #     push:
-#       branches: [dev]   # dev is the source of truth; README flows dev → staging → main
+#       branches: [staging]   # staging is the source of truth; README flows staging → main
 #       paths: ['docs/**']
 #     workflow_dispatch:
 #   jobs:

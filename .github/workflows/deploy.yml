@@ -5,8 +5,8 @@
 # Deploys a single service via docker compose on the target host.
 # Prefer pinning the immutable version tag from docker-build (image_tag input).
 #
-# GitHub Environment names: dev | staging | production
-# Host stack directories:     /opt/dreamjobs-ai/{dev,staging,prod}
+# GitHub Environment names: staging | production
+# Host stack directories:     /opt/dreamjobs-ai/{staging,prod}
 #
 # On push: callers attempt deploy; if EC2 is stopped and skip_if_instance_stopped
 # is true, exits 0 with ::warning:: (visible). Manual deploy fails if stopped.
@@ -22,11 +22,11 @@ on:
         required: true
         type: string
       environment:
-        description: "GitHub Environment (dev, staging, or production)"
+        description: "GitHub Environment (staging or production)"
         required: true
         type: string
       image_tag:
-        description: "ECR image tag to deploy (e.g. v12-dev). Required."
+        description: "ECR image tag to deploy (e.g. v12-staging). Required."
         required: true
         type: string
       skip_if_instance_stopped:
@@ -73,14 +73,14 @@ jobs:
         run: |
           ENV="${{ inputs.environment }}"
           case "${ENV}" in
-            dev|staging)
+            staging)
               STACK_DIR="${ENV}"
               ;;
             production)
               STACK_DIR="prod"
               ;;
             *)
-              echo "::error::Invalid environment '${ENV}'. Use 'dev', 'staging', or 'production'."
+              echo "::error::Invalid environment '${ENV}'. Use 'staging' or 'production'."
               exit 1
               ;;
           esac
@@ -157,7 +157,7 @@ jobs:
           # `grep secrets out of the existing .env` approach that broke whenever the
           # .env was in a transient state.
           #
-          # NOTE: use STACK_DIR (dev|staging|prod), not ENV_NAME. The GitHub
+          # NOTE: use STACK_DIR (staging|prod), not ENV_NAME. The GitHub
           # Environment name is "production" but the bootstrap accepts only
           # "prod" — that's the same case-fold we did in step 1.
           /opt/dreamjobs-ai/bin/bootstrap-env.sh ${STACK_DIR}
